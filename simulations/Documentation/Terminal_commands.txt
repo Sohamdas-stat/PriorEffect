@@ -1,0 +1,513 @@
+# TERMINAL COMMANDS: FIGURES 1–5
+#
+# PURPOSE
+# This file provides copy-and-paste commands to compile the C++ source files,
+# run the simulations, and create their PDFs.
+# Clarke: three known-variance heatmaps (1 row x 3 columns), locally or on Great Lakes (GL).
+# Poisson CLMRLIN: three heatmaps (Clarke, Morita, Lin), locally only.
+#
+# HOW TO USE THIS FILE
+# 1. After moving/uploading simulations, set SIMULATIONS_DIR to its absolute local path:
+#      export SIMULATIONS_DIR="/absolute/path/to/simulations"
+#    If unset, local commands use the original Mac location.
+#    GL paths and Slurm account are user-specific; edit them for another account.
+# 2. Choose the required command block below.
+# 3. Copy its entire block, from the opening ( through the closing ).
+# 4. Paste it into Terminal. Do not run this whole text file as a script.
+# Simulation and plotting may have separate blocks; each block states its purpose.
+# Local Clarke and local Poisson each use six workers. Run one set at a time.
+# The GL blocks request 30 CPUs and run through Slurm with account stats_dept1.
+# Clarke uses /home/sohamdas/Python/simulations/KL-based; FIGURE 1 uses
+# /home/sohamdas/Python/simulations/Gaussian. Each block lists its required files.
+# GL submission prints a job ID; the simulations and plot finish asynchronously.
+# If Terminal shows a > continuation prompt before you start, press Ctrl+C.
+# Existing CSV/PDF files at the specified output paths are replaced when run.
+#
+# MAINTENANCE
+# Before every edit, reread the latest saved version of this file from disk.
+# The user may edit it between requests. Preserve those changes and apply only
+# the requested edits; never restore this file from an earlier snapshot.
+# Plotting commands use --progress-messages 1.
+# Add new commands or corrections when requested. Preserve existing entries.
+# Edit or remove existing entries only when explicitly requested by the user.
+# Keep one command set per problem and environment; do not add duplicate sets.
+# Do not copy commands across section boundaries.
+
+#########################################################################################
+#########################################################################################
+
+### CLARKE: LOCAL — THREE KNOWN-VARIANCE HEATMAPS ###
+
+# FIGURE 2: no MCMC, posterior sampling, or ESS-replication loop.
+# --obs-reps counts independent observed datasets; average their ESS estimates.
+# Known variance: analytic Gaussian KL, including truncation adjustments.
+# No MCMC, burn-in, thinning, or unknown-variance case.
+# Empirical multisets are searched exhaustively (or by equivalent exact optimization).
+
+# Clarke_gaussian_known.cpp is self-contained and runs all three variants.
+# Run on your Mac. Run the known-variance simulation, then the plotter.
+# Final PDF: simulations/KL-based/output_dir/Clarke_gaussian_plot.pdf
+
+(
+set -e
+cd "${SIMULATIONS_DIR:-/Users/sohamdas/Desktop/Python/simulations}/KL-based"
+
+/usr/bin/clang++ -O3 -std=c++17 -pthread Clarke_gaussian_known.cpp \
+  -o Clarke_gaussian_known
+
+./Clarke_gaussian_known \
+  --grid-points 31 \
+  --N 20 \
+  --obs-reps 10 \
+  --data-seed 20260920 \
+  --true-mean 0 \
+  --true-sd 1 \
+  --ess-min 2 \
+  --ess-max 8 \
+  --sigma 1 \
+  --alpha 0.05 \
+  --jobs 6 \
+  --progress-messages 10 \
+  --save yes \
+  --output output_dir/Clarke_gaussian_known.csv
+
+)
+
+#########################################################################################
+
+(
+cd "${SIMULATIONS_DIR:-/Users/sohamdas/Desktop/Python/simulations}/KL-based"
+
+/usr/bin/clang++ -O3 -std=c++17 Clarke_gaussian_plot.cpp \
+  -o Clarke_gaussian_plot
+
+./Clarke_gaussian_plot \
+  --input-dir output_dir \
+  --known-csv output_dir/Clarke_gaussian_known.csv \
+  --output output_dir/Clarke_gaussian_plot.pdf \
+  --layout 1x3 \
+  --title-size 11 \
+  --text-size 9 \
+  --tick-size 8 \
+  --progress-messages 1 \
+  --save yes
+)
+
+#########################################################################################
+#########################################################################################
+
+### CLARKE: GREAT LAKES — THREE KNOWN-VARIANCE HEATMAPS ###
+
+# Same replication/integration interpretation as local FIGURE 2: no MCMC.
+# --obs-reps controls observed datasets. Only known variance is included.
+
+# GL working directory (confirmed from your Open OnDemand location):
+# /home/sohamdas/Python/simulations/KL-based
+# Run this block in a Great Lakes terminal.
+# Upload Clarke_gaussian_known.cpp and Clarke_gaussian_plot.cpp; no shared header is needed.
+# Slurm allocation account: stats_dept1.
+# Copy the whole block: the CLARKE_GL_JOB lines are part of the file-writing
+# syntax and must stay with the opening cat command, not be pasted separately.
+# Final PDF: /home/sohamdas/Python/simulations/KL-based/output_dir/Clarke_gaussian_plot.pdf
+# Progress and errors: /home/sohamdas/Python/simulations/KL-based/clarke_gaussian_JOBID.log
+# The 24-hour time limit and 16 GB memory request can be adjusted if needed.
+
+#########################################################################################
+
+(
+set -e
+cd "/home/sohamdas/Python/simulations/KL-based"
+cat > clarke_gaussian_gl.sbatch <<'CLARKE_GL_JOB'
+#!/bin/bash
+#SBATCH --job-name=clarke_gaussian
+#SBATCH --chdir=/home/sohamdas/Python/simulations/KL-based
+#SBATCH --account=stats_dept1
+#SBATCH --partition=standard
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=30
+#SBATCH --mem=16G
+#SBATCH --time=24:00:00
+#SBATCH --output=clarke_gaussian_%j.log
+
+#########################################################################################
+
+(
+set -euo pipefail
+cd "/home/sohamdas/Python/simulations/KL-based"
+module load gcc
+
+g++ -O3 -std=c++17 -pthread Clarke_gaussian_known.cpp \
+  -o Clarke_gaussian_known -lstdc++fs
+
+./Clarke_gaussian_known \
+  --grid-points 31 \
+  --N 20 \
+  --obs-reps 10 \
+  --data-seed 20260920 \
+  --true-mean 0 \
+  --true-sd 1 \
+  --ess-min 2 \
+  --ess-max 8 \
+  --sigma 1 \
+  --alpha 0.05 \
+  --jobs "$SLURM_CPUS_PER_TASK" \
+  --progress-messages 10 \
+  --save yes \
+  --output output_dir/Clarke_gaussian_known.csv
+)
+
+#########################################################################################
+
+
+#########################################################################################
+
+(
+set -euo pipefail
+cd "/home/sohamdas/Python/simulations/KL-based"
+module load gcc
+
+g++ -O3 -std=c++17 Clarke_gaussian_plot.cpp \
+  -o Clarke_gaussian_plot -lstdc++fs
+
+./Clarke_gaussian_plot \
+  --input-dir output_dir \
+  --known-csv output_dir/Clarke_gaussian_known.csv \
+  --output output_dir/Clarke_gaussian_plot.pdf \
+  --layout 1x3 \
+  --title-size 11 \
+  --text-size 9 \
+  --tick-size 8 \
+  --progress-messages 1 \
+  --save yes
+)
+CLARKE_GL_JOB
+sbatch clarke_gaussian_gl.sbatch
+)
+
+#########################################################################################
+#########################################################################################
+
+### POISSON CLMRLIN: LOCAL — THREE HEATMAPS ###
+
+# FIGURE 3: --obs-reps controls observed datasets for Clarke and Lin.
+# --sampling-reps controls Lin's independent posterior-predictive paths only.
+# Lin minimizes KL within each predictive path over m=1-N,...,N-1, selecting
+# the smallest candidate on ties, then averages the 1000 selected EPSS values.
+# Each path uses one baseline posterior parameter draw and nested predictive prefixes.
+# One averaged EPSS is saved per dataset/grid point; the plot averages over the
+# same 10 observed datasets. No extra ESS-replication loop or MCMC.
+
+# Run the simulation block, then the separate plotting block below.
+# Simulation uses 6 workers; replication counts and seeds match the current run.
+# Final PDF: simulations/Poisson/output_dir/Poisson_CLMRLIN_plot.pdf
+
+(
+set -e
+cd "${SIMULATIONS_DIR:-/Users/sohamdas/Desktop/Python/simulations}/Poisson"
+
+/usr/bin/clang++ -O3 -std=c++17 -pthread Poisson_CLMRLIN.cpp \
+  -o Poisson_CLMRLIN
+
+./Poisson_CLMRLIN \
+  --N 20 \
+  --obs-reps 10 \
+  --data-seed 20260904 \
+  --true-rate 4 \
+  --grid-points 31 \
+  --clarke-ess-min 1 \
+  --clarke-ess-max 8 \
+  --morita-c 1000000 \
+  --sampling-reps 1000 \
+  --predictive-seed 87112026 \
+  --jobs 6 \
+  --progress-messages 10 \
+  --save yes \
+  --output-dir output_dir
+)
+#########################################################################################
+
+# Plot from the saved CSVs; no simulation is repeated by this block.
+# PDF: 7 inches wide, 235 pt high; three evenly spaced 120 x 120 pt heatmaps.
+# Main title 11 pt; panel/axis text 9 pt; all ticks 8 pt (including color bar).
+# Every panel has y-label "Prior rate β₀" and x-label "Prior shape α₀".
+# One shared color bar on the right; limits automatically follow the combined
+# finite plotted estimates across all methods (currently -5.6644 to 6.20).
+# Integer color-bar ticks; zero neutral, negative red, positive blue.
+# Arrangement, labels, and automatic color limits are set in the plotter source;
+# there are no additional command-line flags for these settings.
+
+(
+set -e
+cd "${SIMULATIONS_DIR:-/Users/sohamdas/Desktop/Python/simulations}/Poisson"
+
+/usr/bin/clang++ -O3 -std=c++17 Poisson_CLMRLIN_plot.cpp \
+  -o Poisson_CLMRLIN_plot
+
+./Poisson_CLMRLIN_plot \
+  --input-dir output_dir \
+  --clarke-csv output_dir/Poisson_CL.csv \
+  --morita-csv output_dir/Poisson_MR.csv \
+  --lin-csv output_dir/Poisson_LIN.csv \
+  --output output_dir/Poisson_CLMRLIN_plot.pdf \
+  --layout 1x3 \
+  --title-size 11 \
+  --text-size 9 \
+  --tick-size 8 \
+  --progress-messages 1 \
+  --save yes
+)
+
+
+#########################################################################################
+### FIGURE 1: GAUSSIAN COMPARISON — LOCAL SIMULATION ###
+
+# Run this block only when new simulation results are needed.
+# Saves output_dir/Gaussian_comparison.csv; does not create a PDF.
+# Keep Gaussian_comparison_common.hpp beside both Gaussian source files.
+# Local command uses 4 workers. Reimherr uses empirical bootstrap sampling.
+# --sampling-reps applies to Reimherr; --ess-reps applies only to Jones.
+# --coverage-reps controls nested deletion paths; coverage level is 0.95.
+# Morita uses the analytic curvature match, with no observation or ESS replication.
+# Reimherr averages losses before minimizing once per observed dataset/grid.
+# Coverage minimizes reciprocal-coverage loss within each deletion path, then
+# averages signed EPSS; equal arm minima return zero.
+# Jones selects the smallest size within each arm and favors positive on arm ties.
+# Gaussian CSV v5 replaces Lin with Coverage; legacy CSVs must be regenerated.
+# No plot font options apply to this simulation-only executable.
+
+(
+set -e
+cd "${SIMULATIONS_DIR:-/Users/sohamdas/Desktop/Python/simulations}/Gaussian"
+
+/usr/bin/clang++ -O3 -std=c++17 -pthread Gaussian_comparison.cpp \
+  -o Gaussian_comparison
+
+./Gaussian_comparison \
+  --N 20 \
+  --ess-max 19 \
+  --grid 201 \
+  --mu-min -4 --mu-max 4 \
+  --tau2 0.2 \
+  --morita-variance 1000000 \
+  --obs-reps 50 \
+  --ess-reps 200 \
+  --sampling-reps 1000 \
+  --coverage-reps 1000 \
+  --coverage-level 0.95 \
+  --true-mean 0 --true-sd 1 \
+  --data-seed 20261015 \
+  --sampling-seed 20261031 \
+  --n-jobs 4 \
+  --progress-messages 10 \
+  --save-csv yes \
+  --csv-name Gaussian_comparison.csv \
+  --output-dir output_dir
+)
+
+#########################################################################################
+### FIGURE 1: GAUSSIAN COMPARISON — LOCAL PLOT FROM SAVED CSV ###
+
+# This block only plots; it does not rerun simulations or modify the CSV.
+# PDF width: fixed 7 inches. Title: 10 pt (fixed in the plotter source).
+# Axis text: 10 pt; ticks: 8 pt; legend: 10 pt, explicitly passed below.
+# No --title-size or --width option is supported by this plotter.
+# Title: Different interpretations of EPSS for Gaussian-mean model
+# Output: output_dir/Gaussian_comparison.pdf
+
+(
+set -e
+cd "${SIMULATIONS_DIR:-/Users/sohamdas/Desktop/Python/simulations}/Gaussian"
+
+/usr/bin/clang++ -O3 -std=c++17 -pthread Gaussian_comparison_plot.cpp \
+  -o Gaussian_comparison_plot
+
+./Gaussian_comparison_plot \
+  --input-csv output_dir/Gaussian_comparison.csv \
+  --output-dir output_dir \
+  --text-size 10 \
+  --tick-size 8 \
+  --legend-size 10 \
+  --x-label "Target prior mean, μ₀" \
+  --y-label "Estimated EPSS" \
+  --progress-messages 1
+)
+
+#########################################################################################
+### FIGURE 1: GAUSSIAN COMPARISON — GREAT LAKES SIMULATION AND PLOT ###
+
+# Run this whole block in a Great Lakes terminal. It submits a Slurm job.
+# Uses the existing GL account/partition: stats_dept1 / standard.
+# Working directory: /home/sohamdas/Python/simulations/Gaussian
+# Copy the latest versions of these files into that directory before submitting:
+#   Gaussian_comparison.cpp
+#   Gaussian_comparison_common.hpp
+#   Gaussian_comparison_plot.cpp
+#   Gaussian_plot_font.h
+#   Gaussian_plot_bold_font.h
+#   DejaVu-font-LICENSE.txt
+# Fonts are embedded; no Python, display server or installed fonts are needed.
+# Requests 30 CPUs, 16 GB RAM and a 24-hour time limit.
+# Statistical settings match the local FIGURE 1 block; worker count differs.
+# Reimherr: average bootstrap losses before optimizing; ties choose smallest
+# absolute m, then smaller signed m. --sampling-reps controls bootstrap paths.
+# Coverage replaces Lin: 1000 nested deletion paths, reciprocal coverage at 0.95,
+# smallest deletion size within each arm, zero on equal arm minima, then average.
+# Jones: 200 predictive replications, smallest augmentation size within each arm,
+# positive direction on equal arm minima. --ess-reps applies only to Jones.
+# Plot: title/axes/legend/ticks = 10/10/10/8 pt; bold CP legend text;
+# dotted 2 pt vertical reference. These styles are built into the plotter.
+# Do not pass --title-size: the title is fixed at 10 pt in the source.
+# Outputs: output_dir/Gaussian_comparison.csv (v5) and Gaussian_comparison.pdf.
+# Existing outputs are replaced. Old Lin CSVs cannot be used with this plotter.
+# Log: /home/sohamdas/Python/simulations/Gaussian/gaussian_comparison_JOBID.log
+# Submission prints a job ID; simulation and plotting finish asynchronously.
+
+(
+set -e
+cd "/home/sohamdas/Python/simulations/Gaussian"
+cat > gaussian_comparison_gl.sbatch <<'GAUSSIAN_GL_JOB'
+#!/bin/bash
+#SBATCH --job-name=gaussian_comparison
+#SBATCH --chdir=/home/sohamdas/Python/simulations/Gaussian
+#SBATCH --account=stats_dept1
+#SBATCH --partition=standard
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=30
+#SBATCH --mem=16G
+#SBATCH --time=24:00:00
+#SBATCH --output=gaussian_comparison_%j.log
+
+set -euo pipefail
+cd "/home/sohamdas/Python/simulations/Gaussian"
+module load gcc
+
+for required_file in Gaussian_comparison.cpp Gaussian_comparison_common.hpp \
+  Gaussian_comparison_plot.cpp Gaussian_plot_font.h Gaussian_plot_bold_font.h \
+  DejaVu-font-LICENSE.txt; do
+  test -f "$required_file" || { echo "Missing required file: $required_file" >&2; exit 1; }
+done
+
+g++ -O3 -std=c++17 -pthread Gaussian_comparison.cpp -o Gaussian_comparison
+g++ -O3 -std=c++17 -pthread Gaussian_comparison_plot.cpp -o Gaussian_comparison_plot
+
+./Gaussian_comparison \
+  --N 20 \
+  --ess-max 19 \
+  --grid 201 \
+  --mu-min -4 --mu-max 4 \
+  --tau2 0.2 \
+  --morita-variance 1000000 \
+  --obs-reps 50 \
+  --ess-reps 200 \
+  --sampling-reps 1000 \
+  --coverage-reps 1000 \
+  --coverage-level 0.95 \
+  --true-mean 0 --true-sd 1 \
+  --data-seed 20261015 \
+  --sampling-seed 20261031 \
+  --n-jobs "$SLURM_CPUS_PER_TASK" \
+  --progress-messages 10 \
+  --save-csv yes \
+  --csv-name Gaussian_comparison.csv \
+  --output-dir output_dir
+
+./Gaussian_comparison_plot \
+  --input-csv output_dir/Gaussian_comparison.csv \
+  --output-dir output_dir \
+  --text-size 10 \
+  --tick-size 8 \
+  --legend-size 10 \
+  --x-label "Target prior mean, μ₀" \
+  --y-label "Estimated EPSS" \
+  --progress-messages 1
+GAUSSIAN_GL_JOB
+sbatch gaussian_comparison_gl.sbatch
+)
+
+#########################################################################################
+### FIGURE 4: RHWF VERSIONS — LOCAL SIMULATION AND PLOT ###
+
+# One executable simulates and plots; PDF only with --save-data no.
+# Uses 4 workers. Output: output_dir/RHWF_versions.pdf
+# Plot settings are fixed in RHWF_versions.cpp, not command-line options:
+#   PDF width 3.5 inches; height 3 inches.
+#   DejaVu Sans: title, axis and legend text 8 pt; ticks 6 pt.
+#   Plot area 202 x 122 pt; thin open axes, circular markers, light bands.
+#   Title: Moment-based methods: Poisson-Gamma model
+#   X label: Prior shape α₀; Y label: Estimated EPSS.
+#   Bottom legend with space above it; first two entries on one line each,
+#   last entry on two lines. Labels use "Posterior MSE +" / "Posterior-mean MSE +".
+# Keep Reimherr_plot_font.h and DejaVu-font-LICENSE.txt beside the source.
+# Do not pass --title-size, --text-size, --tick-size or --legend-size here;
+# this executable does not accept those flags.
+# --progress-messages 10 applies to simulation; plotting has no separate flag.
+
+(
+set -e
+cd "${SIMULATIONS_DIR:-/Users/sohamdas/Desktop/Python/simulations}/Moment-based"
+
+/usr/bin/clang++ -O3 -std=c++17 -pthread RHWF_versions.cpp \
+  -o RHWF_versions
+
+./RHWF_versions \
+  --N 20 \
+  --grid 201 \
+  --observation-replication 10 \
+  --sampling-replication 1000 \
+  --ess-max 19 \
+  --engine mc \
+  --alpha-min 1 --alpha-max 40 \
+  --true-rate 3 --prior-rate 5 \
+  --baseline jeffreys \
+  --data-seed 20261015 \
+  --sampling-seed 20261031 \
+  --n-jobs 4 \
+  --progress-messages 10 \
+  --save-data no \
+  --output-dir output_dir
+)
+
+#########################################################################################
+### FIGURE 5: REIMHERR COMPARISON — LOCAL SIMULATION AND PLOT ###
+
+# Gaussian-only comparison; one executable simulates and plots, saving PDF only.
+# Uses 8 workers, matching the previous local figure run.
+# Output: output_dir/Reimherr_comparison.pdf
+# Plot settings are fixed in Reimherr_comparison.cpp, not command-line options:
+#   PDF width 5 inches; height 3 inches.
+#   DejaVu Sans: panel titles/subtitles, axis text and legend 10 pt; ticks 7 pt.
+#   Two 144 x 90 pt panels; thin open axes, blue markers and light bands.
+#   No overall title. X labels: Prior mean μ₀; left-panel Y label: Estimated EPSS.
+#   Bottom legend: Mean estimated EPSS + Central 50% interval;
+#                  No target prior-data conflict.
+# Keep Reimherr_plot_font.h and DejaVu-font-LICENSE.txt beside the source.
+# Do not pass --title-size, --text-size, --tick-size or --legend-size here;
+# this executable does not accept those flags.
+# No percent progress; prints initial settings, PDF path and final elapsed time.
+# --progress-messages is accepted for compatibility but ignored, so omitted.
+
+(
+set -e
+cd "${SIMULATIONS_DIR:-/Users/sohamdas/Desktop/Python/simulations}/Moment-based"
+
+/usr/bin/clang++ -O3 -std=c++17 -pthread Reimherr_comparison.cpp \
+  -o Reimherr_comparison
+
+./Reimherr_comparison \
+  --N 20 \
+  --grid 201 \
+  --observation-replication 100 \
+  --sampling-replication 1000 \
+  --ess-max 19 \
+  --engine conditional \
+  --mu-min -4 --mu-max 4 \
+  --true-mean 0 --data-sd 1 \
+  --model-variance 1 --prior-variance 0.2 \
+  --baseline jeffreys \
+  --data-seed 20261015 \
+  --sampling-seed 20261031 \
+  --n-jobs 8 \
+  --output-dir output_dir
+)

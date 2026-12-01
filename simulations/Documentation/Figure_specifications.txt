@@ -1,0 +1,302 @@
+FIGURE SPECIFICATIONS
+
+Paths below are relative to the simulations folder.
+
+Five figures recorded: FIGURE 1, FIGURE 2, FIGURE 3, FIGURE 4, and FIGURE 5.
+This file records figure appearance and displayed summaries only: titles,
+labels, legends, layouts, dimensions, typography, colors, lines, and intervals.
+Dimensions and coordinates are in points (72 points = 1 inch).
+All figures use a white background. Font families and math glyphs follow each
+figure entry; FIGURE 3 uses embedded DejaVu Sans to match the current FIGURE 2 code. Simulation settings and reproduction commands are omitted.
+
+==========================================================================
+FIGURE 1 — DIFFERENT INTERPRETATIONS OF EPSS FOR GAUSSIAN-MEAN MODEL
+==========================================================================
+Source: Gaussian/Gaussian_comparison_plot.cpp
+PDF: Gaussian/output_dir/Gaussian_comparison.pdf
+
+Single plot with three method lines, one marker-only method and two reference
+lines. Methods show
+observation-weighted mean estimates from the saved output, omitting unavailable
+estimates. Straight segments join saved grid values; no smoothing or interval
+bands. Display EPSS in the y-axis label and nominal-reference legend.
+
+Main title, one line, centered at (252,22):
+  Different interpretations of EPSS for Gaussian-mean model
+Typography (title, axis labels, legend, ticks): 10,10,10,8 pt.
+Embedded DejaVu Sans text; Symbol supplies Greek glyphs. Subscript zero uses
+70% of the label size. Only the coverage-based matching legend label is bold,
+using embedded DejaVu Sans Bold; other legend labels and the title are regular.
+Font assets beside the source: Gaussian_plot_font.h, Gaussian_plot_bold_font.h,
+and DejaVu-font-LICENSE.txt. Font style follows fig01_ig_epss.pdf; method line
+patterns follow Gaussian_comparison_cp.pdf with uniform 1.2 pt method strokes.
+PDF: fixed width 504 pt = 7 inches; height approximately 277.69 pt = 3.857 inches.
+White background. Layout uses scale s=504/1090:
+  page height=540*s+28;
+  plot left=85*s, top=25*s+28;
+  plot width=600*s-14, height=400*s.
+Approximately: plot left=39.30, top=39.56, width=263.43, height=184.95 pt.
+The title has its own band above the axes. Legend is outside the plot on the
+right, separated from the plot edge by 22*s+14 (approximately 24.17 pt).
+
+X-axis label: Target prior mean, μ₀.
+  Centered below axes at y=plot_bottom+65*s.
+Y-axis label: Estimated EPSS.
+  Rotated at x=28*s, vertically centered on the axes.
+Nine evenly spaced x ticks over the displayed prior-mean range; current ticks
+are -4,-3,-2,-1,0,1,2,3,4. Tick labels use at most one decimal, dropping trailing
+zeros; baseline=plot_bottom+30*s. X tick length=3*s.
+Current y ticks: -20,-15,-10,-5,0,5,10,15,20, formatted as integers.
+Y limits round outward to multiples of step=max(1,ceil(2*limit/8)), using the
+saved estimate-search limit and including the nominal reference in the upper
+limit. Y tick labels right-aligned at x=plot_left-8*s, baseline=tick_y+0.35*8.
+Y tick length=3*s. Tick strokes black, width=0.6 pt.
+No horizontal grid and NO horizontal line at zero.
+Only left/bottom axes are drawn, black, 0.7 pt.
+Method lines, markers and references are clipped to the plot rectangle.
+
+METHOD CURVES AND EXACT LEGEND LABELS, IN ORDER
+1. Prior density curvature matching
+   Gray #747474, hollow circle markers only; no connecting line.
+   White-filled markers, radius 2 pt, outline 1.2 pt.
+   First grid index=min(5,(grid-1)/2); stride=max(1,(grid-1)/10).
+   Legend sample is one hollow circle.
+2. Moment-based posterior loss matching
+   Muted blue #126688, solid, 1.2 pt, no markers.
+3. Coverage-based posterior matching
+   Muted purple #994776, solid, 1.2 pt, no markers.
+   Entire legend label in DejaVu Sans Bold, 10 pt. Current two-line wrap:
+     Coverage-based
+     posterior matching
+4. Posterior Wasserstein distance minimization
+   Muted olive #7C8546, dash-dot [9.28,2.32,1.45,2.32] pt,
+   width 1.2 pt, no markers.
+Dash lengths and stroke widths above are absolute PDF points.
+
+Coverage curve: central Gaussian credible intervals at level 0.95; reciprocal
+coverage, without intersecting the intervals. Nested deletion paths use the
+same retained subset for both arms. Select the smallest deletion size within
+each arm; equal arm minima give zero; average signed selections over paths.
+Reimherr curve: average losses before minimization; tied minimizers select
+smallest absolute m, then smaller signed m.
+Jones curve: smallest augmentation size within each arm; equal arm minima
+select the positive direction; average signed selections over replications.
+
+REFERENCE LINES AND EXACT LEGEND LABELS
+5. Nominal EPSS for Gaussian-mean model
+   Horizontal at nominal EPSS=1/tau0_squared (currently 5).
+   Dashed [3.885,1.68] pt, width 1.2 pt.
+   Plot line #555555; legend sample #333333.
+6. No target prior-data conflict
+   Vertical at the true mean (currently 0), shown when within the x range.
+   Dotted #777777, round caps, width 2 pt, dash [0,3] pt.
+   This line is deliberately heavier than the method lines.
+   Legend sample uses the same dotted pattern, color and 2 pt width.
+
+LEGEND LAYOUT
+One column on the right, no heading. Start swatches at
+x=plot_left+plot_width+22*s+14 (approximately 326.91 pt).
+Swatch length=60*s (approximately 27.74 pt); text starts 72*s after the swatch
+start (approximately x=360.21 pt). Preserve a 10 pt right page margin.
+Wrap labels at word boundaries using DejaVu Sans glyph widths, with bold
+metrics for the coverage label, to fit the available text width. Line spacing=1.2*legend_size (12 pt); gap between entries
+is 6 pt. Center each swatch vertically beside its wrapped label.
+Center the whole legend vertically beside the plot, with its top at least
+12 pt below the page top. No legend border or background box.
+
+==========================================================================
+FIGURE 2 — CLARKE GAUSSIAN: KL-BASED PRIOR MATCHING
+==========================================================================
+Source: KL-based/Clarke_gaussian_plot.cpp
+PDF: KL-based/output_dir/Clarke_gaussian_plot.pdf
+
+Simulation source: KL-based/Clarke_gaussian_known.cpp (self-contained).
+All three variants share the same datasets and candidate search in one run.
+Defaults: 31 x 31 grid, N=20, 10 observed datasets, search sizes 2..8,
+seed=20260920, true mean=0, true SD=1, known sigma=1, alpha=0.05,
+30 workers, 10 progress messages; output: output_dir/Clarke_gaussian_known.csv.
+Known variance only. Three square heatmaps in one row (1x3).
+Main title: Estimating EPSS: KL-based prior matching.
+Panel titles: (a) No truncation; (b) One density truncated;
+(c) Both densities truncated. Each panel title is on one line.
+PDF: 552 x 225 pt. Panels: 112 x 112 pt; top=70; left=60,212,364.
+Embedded DejaVu Sans with Symbol math glyphs.
+Main title 11 pt; other text 9 pt; ticks 8 pt.
+Main title centered at (276,24); panel-title baselines y=56.
+X label under every panel: Prior mean, μ₀; baseline=204.
+Y label beside the first panel: Prior SD, τ₀; rotated at (37,126).
+Three x ticks at first, middle and last saved grid coordinates, one decimal.
+Y ticks at multiples of 0.1, only on the first panel. One decimal place.
+Open left/bottom axes, 0.6 pt; no internal gridlines.
+
+Cells show mean EPSS across datasets, counting every all-infinite search as 8
+before averaging (restored legacy display rule). Raw CSV records retain their
+all_infinite_kl status and missing ESS. Other missing estimates are omitted;
+cells with no finite or capped estimates are gray RGB=(0.85,0.85,0.85).
+The candidate search maximum is uniformly 8 in the local and GL commands.
+
+Shared numeric colorbar: x=492, top=70, width=10, height=112 pt.
+White-to-blue palette RGB=(1-t,1-t,1), t=displayed mean/8; ticks 0,1,...,7,8+.
+Finite EPSS=8 and capped all-infinite searches share the blue endpoint.
+Colorbar title: Mean estimated EPSS, rotated at (528,126).
+No separate purple swatch or bottom note.
+
+==========================================================================
+FIGURE 3 — POISSON-GAMMA: PRIOR VS. POSTERIOR EPSS ESTIMATION
+==========================================================================
+Source: Poisson/Poisson_CLMRLIN_plot.cpp
+PDF: Poisson/output_dir/Poisson_CLMRLIN_plot.pdf
+
+FIGURE 3 is the Poisson prior-vs.-posterior comparison (Poisson_CLMRLIN_plot.cpp).
+Three square heatmaps in one row, ordered Clarke, Morita, Lin.
+Main title (one line): Poisson-Gamma model: Prior vs. Posterior EPSS estimation.
+Panel titles:
+  (a) KL-based prior matching
+  (b) Curvature-based prior matching
+  (c) KL-based posterior matching
+Render each title on two lines: "(a) KL-based" / "prior matching";
+"(b) Curvature-based" / "prior matching"; "(c) KL-based" / "posterior matching".
+No footnotes, line-legend annotation, or color-bar titles.
+Clarke and Lin average their ESS estimates over 10 observed datasets;
+Morita uses analytic grid values. Missing replicate estimates produce gray cells.
+
+PDF: fixed width 504 pt = 7 inches; height 235 pt (approximately 3.264 inches).
+Square panels: 120 x 120 pt; top=76; left positions 28, 184, 340.
+Panels are evenly spaced, with 36 pt gaps between adjacent heatmaps.
+Main title centered at (252,24); panel-title baselines y=48 and y=61.
+Typography matches the current FIGURE 2 implementation: embedded DejaVu Sans;
+main title 11 pt; all other text 9 pt; all ticks 8 pt,
+including the shared color bar. Symbol supplies Greek math glyphs; subscripts use
+two-thirds of label size. The DejaVu subset and license are embedded in the
+standalone source; no external font installation is needed.
+
+X-axis label "Prior shape α₀" beneath each panel, centered at y=panel_bottom+22.
+Y-axis label "Prior rate β₀" beside EACH panel, including the middle Morita
+panel; rotated at x=panel_left-20, y=panel_center. Label centers are
+(8,136), (164,136), and (320,136) pt.
+Retain y-tick labels on all panels. Smaller prior rates appear at the top.
+Cell boundaries use coordinate midpoints, including custom grids.
+Integer-only heatmap ticks at actual integer coordinates, with no decimal point.
+Use step=max(1,ceil((grid_max-grid_min)/5)), starting at the first in-range
+multiple of the step, with at most six ticks. For the default grid: x=2,4,6,8,10
+and y=1,2,3,4,5. Do not merely round labels at fractional tick positions.
+X-tick baseline=panel_bottom+10; y-tick centers x=panel_left-9,
+baseline=y+0.3*tick_size. Heatmap tick marks are 2 pt long.
+Open heatmap axes: only left and bottom spines, 0.6 pt; no top/right spines
+or internal gridlines. Color-bar borders and all tick strokes are 0.3 pt.
+
+Lin only: light yellow long-dashed no-conflict line α₀/β₀=lambda_true,
+equivalently β₀=α₀/lambda_true. Use the generating true mean from the CSV
+(lambda_true=4 here), not a sample mean, because multiple datasets are averaged.
+Line RGB=(0.95,0.90,0.65), width=1.6 pt, dash pattern [10,6] pt.
+Clip to the displayed positive-prior domain and draw over the heatmap.
+
+ONE SHARED COLOR LEGEND:
+  All three heatmaps use the same mapping from EPSS to color.
+  Limits are the minimum and maximum finite plotted values across all three
+  surfaces (after dataset averaging where applicable), not individual replicates.
+  Current shared range: -5.6644..6.20. Recalculate from saved estimates on each plot.
+  If all finite plotted values are identical, expand the limits by 0.5 on each side.
+  One vertical color bar on the RIGHT: x=480, top=76, width=7, height=120 pt.
+  No color bar between the panels and no color-bar title.
+  Integer ticks: step=max(1,ceil((upper-lower)/6)); start at the first in-range
+  multiple of the step and continue through the upper limit.
+  Current ticks: -4,-2,0,2,4,6. Limits need not themselves be labeled ticks.
+  Keep tick labels close: centers 9 pt right of the bar's right edge,
+  baseline=y+0.3*tick_size; tick marks extend 2 pt. Integer formatting.
+  Gray RGB=(0.74,0.74,0.74) for missing estimates.
+  Reference red-white-blue palette: negative red, zero near-white, positive blue.
+  Interpolate RGB anchors (divide by 255):
+  (103,0,31), (178,24,43), (214,96,77), (244,165,130), (253,219,199),
+  (247,247,247), (209,229,240), (146,197,222), (67,147,195), (33,102,172),
+  (5,48,97). Zero maps to the near-white midpoint. Negative values interpolate
+  from that midpoint to red at the shared lower limit; positive values interpolate
+  from that midpoint to blue at the shared upper limit. Thus equal EPSS values
+  have identical colors in every panel. Current Clarke/Morita values use only
+  the positive half of this shared scale; Lin uses both halves.
+  Clamp colors at limits without altering the underlying estimates.
+
+==========================================================================
+FIGURE 4 — MOMENT-BASED METHODS: POISSON-GAMMA MODEL
+==========================================================================
+Source: Moment-based/RHWF_versions.cpp
+PDF: Moment-based/output_dir/RHWF_versions.pdf
+
+PDF: 252 x 216 pt = 3.5 x 3 inches, white background.
+Embedded DejaVu Sans text with Symbol math glyphs, matching the reference
+fig01_ig_epss.pdf drawing style. Title, axis labels and legend: 8 pt; ticks: 6 pt.
+Font subset: Reimherr_plot_font.h; license: DejaVu-font-LICENSE.txt,
+both in the source directory.
+Main title, one line, centered at (126,12):
+  Moment-based methods: Poisson-Gamma model
+Plot: left=40, top=20, width=202, height=122 pt; bottom=142.
+Only left/bottom axes, black, 0.7 pt; no top/right borders or full grid.
+X label: Prior shape α₀, centered at (141,161).
+Y label: Estimated EPSS, rotated at (13,81).
+Default x ticks: 1,10,20,30,40; baseline=plot_bottom+10.
+Tick marks extend 2.5 pt outward, black, 0.6 pt.
+Y limits enclose all means and quartiles, with padding=max(0.5,0.02*range),
+then floor/ceil. Y tick step=max(1,ceil((upper-lower)/6)); labels right-aligned
+5 pt left of axis at tick_y+2.8. Numeric labels use four significant digits.
+Zero line #999999, 0.7 pt when in range.
+No-conflict vertical reference at alpha0=true_rate*prior_rate (default 15):
+black, 0.8 pt, dash [8,3], shown only within the x range.
+Curves: solid, 1.2 pt; case 1 muted purple #994776, case 2 blue #126688,
+case 3 dark gray #474747. Circular markers: radius 1.8 pt, matching color,
+every max(1,(grid-1)/10) grid indices. Bands use matching color, opacity 0.20.
+Lines show mean estimated EPSS; shaded bands show the pointwise central 50%
+interval (25th to 75th percentiles), not a confidence interval for the mean.
+
+Bottom legend, no heading, border or background box. Exact labels:
+  Posterior MSE + true likelihood sampling
+  Posterior MSE + resampling from observed data
+  Posterior-mean MSE + estimated likelihood sampling
+First two entries each occupy ONE line. Last entry wraps after the plus:
+  Posterior-mean MSE +
+  estimated likelihood sampling
+Swatches: x=10..30, centers y=178,189,200; shaded area 20 x 8 pt,
+matching 1.2 pt line and circular marker of radius 1.8 pt at x=20.
+Text starts x=36; first-line baselines y=181,192,203.
+Last entry's second-line baseline=212. Preserve the gap above the legend:
+first legend text baseline is 20 pt below the x-axis label baseline.
+
+==========================================================================
+FIGURE 5 — REIMHERR GAUSSIAN COMPARISON OF PRIOR ROLES
+==========================================================================
+Source: Moment-based/Reimherr_comparison.cpp
+PDF: Moment-based/output_dir/Reimherr_comparison.pdf
+
+PDF: 360 x 216 pt = 5 x 3 inches, white background.
+Embedded DejaVu Sans text with Symbol math glyphs, matching the reference
+fig01_ig_epss.pdf drawing style. Font subset: Reimherr_plot_font.h;
+license: DejaVu-font-LICENSE.txt, both in the source directory.
+Panel titles/subtitles, axis labels and legend: 10 pt; tick labels: 7 pt.
+No overall title. Two panels, left=36 and 210, top=48, width=144, height=90 pt.
+Left heading: Informative target / vs. non-informative baseline.
+Right heading: Non-informative target / vs. informative baseline.
+Heading baselines y=15 and 28, centered over each panel.
+X-axis label in each panel: Prior mean μ₀; baseline=166.
+Y-axis label ONLY beside the left panel: Estimated EPSS; rotated at (9,93).
+Default x ticks -4,-2,0,2,4; baseline=plot_bottom+14=152.
+Tick marks extend 2.5 pt outward, black, 0.6 pt.
+Shared y limits use extrema of ALL individual estimates from both panels,
+with padding=max(0.5,0.03*range), rounded outward by floor/ceil.
+Y tick step=max(1,ceil((ymax-ymin)/5)); include both endpoints and interior
+multiples at least 0.6*step from the endpoints. Four significant-digit labels,
+right-aligned at panel_left-5 with baseline=tick_y+2.8; shown on both panels.
+Mean curve #126688, solid, 1.2 pt; central interval fill #D0E0E7.
+Matching circular markers: radius 1.8 pt, every max(1,(grid-1)/10) grid indices.
+No full grid; zero reference #999999, 0.7 pt when in range.
+Only left/bottom axes, black, 0.7 pt; no top/right borders.
+Vertical no-conflict line at mu0=true_mean (default 0): black, 0.8 pt,
+long dash [8,3], also used for its legend sample; shown only within x range.
+
+Bottom legend, two rows, no heading, border or background box:
+  Mean estimated EPSS + Central 50% interval
+  No target prior-data conflict
+First swatch: shaded rectangle (12,180), 24 x 8 pt, blue 1.2 pt line at y=184,
+matching circular marker centered at (24,184); text starts (42,187).
+Second sample: x=12..36 at y=200, black, 0.8 pt, dash [8,3];
+text starts (42,203).
+Lines show mean estimated EPSS; shaded bands show the pointwise central 50%
+interval (25th to 75th percentiles), not a confidence interval for the mean.
